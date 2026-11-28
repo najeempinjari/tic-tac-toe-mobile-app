@@ -1,0 +1,16 @@
+# Documentation and test folder
+
+docs/\*\*
+**tests**/\*\*
+\*.md
+
+# CI/CD and editor settings
+
+.github/**
+.vscode/**
+
+# Local env files
+
+.env.local
+
+# Don't include/ignore files here like - package.json, package-lock.json / yarn.lock, app.json, assets
