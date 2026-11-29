@@ -1,17 +1,18 @@
 import { APP_CONFIG } from "@/utils/config";
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Linking,
   Pressable,
   StatusBar as RNStatusBar,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Board from "../components/Board";
+import { useSettings } from "../settings/SettingsContext";
 import { bestMove, calculateWinner, isBoardFull } from "../utils/gameLogic";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
 import { useSounds } from "../utils/useSounds";
@@ -25,7 +26,11 @@ export default function App() {
   const [squares, setSquares] = useState<(string | null)[]>(EMPTY_BOARD);
   const [xIsNext, setXIsNext] = useState(true);
   const [vsComputer, setVsComputer] = useState(false);
-  const [theme, setTheme] = useState(DEFAULT_THEME);
+  //const [theme, setTheme] = useState(DEFAULT_THEME);
+
+  const router = useRouter();
+  const { themeId } = useSettings();
+  const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
 
   const winnerInfo = useMemo(() => calculateWinner(squares), [squares]);
   const draw = !winnerInfo && isBoardFull(squares);
@@ -120,31 +125,14 @@ export default function App() {
         </Text>
       </Pressable>
 
-      <Text style={[styles.themeLabel, { color: theme.statusColor }]}>
-        Theme
-      </Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.swatchRow}
-        contentContainerStyle={{ paddingHorizontal: 20 }}
+      <Pressable
+        style={[styles.button, styles.secondaryButton]}
+        onPress={() => router.push("/settings")}
       >
-        {THEMES.map((t) => (
-          <Pressable
-            key={t.id}
-            onPress={() => setTheme(t)}
-            style={[
-              styles.swatch,
-              {
-                backgroundColor: t.boardBg,
-                borderColor: t.id === theme.id ? t.xColor : "transparent",
-              },
-            ]}
-          />
-        ))}
-      </ScrollView>
+        <Text style={styles.buttonText}>{t("settings")}</Text>
+      </Pressable>
       <Text style={[styles.credit, { color: theme.statusColor }]}>
-        {t("madeBy", { name: `{APP_CONFIG.author}` })}
+        {t("madeBy")}
       </Text>
       <View style={styles.legalRow}>
         <Pressable
@@ -192,21 +180,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: { backgroundColor: "#3a3a3c", marginTop: 12 },
   buttonText: { color: "#ffffff", fontWeight: "600", fontSize: 16 },
-  themeLabel: {
-    marginTop: 28,
-    marginBottom: 8,
-    fontSize: 13,
-    fontWeight: "600",
-    letterSpacing: 1,
-  },
-  swatchRow: { maxHeight: 60 },
-  swatch: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    marginHorizontal: 6,
-    borderWidth: 3,
-  },
+
   credit: { marginTop: 18, fontSize: 11, opacity: 0.6 },
   legalRow: {
     flexDirection: "row",

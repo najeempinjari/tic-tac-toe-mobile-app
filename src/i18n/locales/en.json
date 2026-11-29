@@ -8,7 +8,9 @@
   "modeVsComputer": "Mode: vs Computer",
   "emptySquare": "Empty square",
   "markedSquare": "Square marked {{mark}}",
-  "madeBy": "Made by {{name}}",
+  "madeBy": "Made by Najeem Pinjari",
   "privacy": "Privacy Policy",
-  "thirdParty": "Third-Party Licenses"
+  "thirdParty": "Third-Party Licenses",
+  "settings": "Settings",
+  "theme": "Theme"
 }
