@@ -1,18 +1,44 @@
+// src/app/_layout.tsx
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import "../i18n";
+import { SettingsProvider, useSettings } from "../settings/SettingsContext";
+import { DEFAULT_THEME, THEMES } from "../utils/themes";
 
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+function AppShell() {
+  const { loaded, themeId } = useSettings();
+  const { t } = useTranslation();
+  const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
+
   useEffect(() => {
-    SplashScreen.hideAsync();
-  }, []);
+    if (loaded) SplashScreen.hideAsync();
+  }, [loaded]);
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
+      <Stack.Screen
+        name="settings"
+        options={{
+          presentation: "modal",
+          headerShown: true,
+          title: t("settings"),
+          headerStyle: { backgroundColor: theme.background },
+          headerTintColor: theme.titleColor,
+        }}
+      />
     </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SettingsProvider>
+      <AppShell />
+    </SettingsProvider>
   );
 }
