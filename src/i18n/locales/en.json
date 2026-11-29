@@ -1,0 +1,14 @@
+{
+  "title": "Tic Tac Toe",
+  "turn": "{{player}}'s turn",
+  "wins": "{{player}} wins!",
+  "draw": "It's a draw!",
+  "newGame": "New Game",
+  "modeTwoPlayer": "Mode: 2 Player",
+  "modeVsComputer": "Mode: vs Computer",
+  "emptySquare": "Empty square",
+  "markedSquare": "Square marked {{mark}}",
+  "madeBy": "Made by {{name}}",
+  "privacy": "Privacy Policy",
+  "thirdParty": "Third-Party Licenses"
+}
