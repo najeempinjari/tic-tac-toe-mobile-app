@@ -26,5 +26,7 @@
   "resetStatsTitle": "Reset statistics?",
   "resetStatsMessage": "This clears your win record on this device.",
   "cancel": "Cancel",
-  "reset": "Reset"
+  "reset": "Reset",
+  "language": "Language",
+  "languageSystem": "Device language"
 }

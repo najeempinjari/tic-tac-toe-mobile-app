@@ -3,7 +3,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import "../i18n";
+import i18n, { resolveLanguage } from "../i18n";
 import { SettingsProvider, useSettings } from "../settings/SettingsContext";
 import { StatsProvider } from "../stats/StatsContext";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
@@ -11,9 +11,13 @@ import { DEFAULT_THEME, THEMES } from "../utils/themes";
 SplashScreen.preventAutoHideAsync();
 
 function AppShell() {
-  const { loaded, themeId } = useSettings();
+  const { loaded, themeId, language } = useSettings();
   const { t } = useTranslation();
   const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
+
+  useEffect(() => {
+    i18n.changeLanguage(resolveLanguage(language));
+  }, [language]);
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();

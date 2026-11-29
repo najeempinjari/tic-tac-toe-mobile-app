@@ -4,6 +4,10 @@ jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
+jest.mock("expo-localization", () => ({
+  getLocales: () => [{ languageCode: "en", languageTag: "en-US" }],
+}));
+
 // Most tests render screens without a navigator.
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
