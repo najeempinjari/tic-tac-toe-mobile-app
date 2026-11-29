@@ -7,17 +7,21 @@ import {
   Text,
   View,
 } from "react-native";
-import { MAX_VOLUME } from "../settings/settings";
+import { LANGUAGES, MAX_VOLUME } from "../settings/settings";
 import { useSettings } from "../settings/SettingsContext";
 import { useStats } from "../stats/StatsContext";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
 
+// Language names are shown in their own language on purpose.
+const LANGUAGE_NAMES = { en: "English", hi: "हिन्दी", mr: "मराठी" } as const;
+
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const { themeId, soundOn, volume, update, volumeUp, volumeDown } =
+  const { themeId, soundOn, volume, language, update, volumeUp, volumeDown } =
     useSettings();
-  const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
   const { stats, reset } = useStats();
+  const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
+
   return (
     <ScrollView
       style={{ backgroundColor: theme.background }}
@@ -47,6 +51,7 @@ export default function SettingsScreen() {
       <Text style={[styles.themeName, { color: theme.statusColor }]}>
         {theme.name}
       </Text>
+
       <Text style={[styles.heading, { color: theme.titleColor }]}>
         {t("sound")}
       </Text>
@@ -99,6 +104,40 @@ export default function SettingsScreen() {
           </Text>
         </Pressable>
       </View>
+
+      <Text style={[styles.heading, { color: theme.titleColor }]}>
+        {t("language")}
+      </Text>
+      {LANGUAGES.map((code) => {
+        const selected = language === code;
+        const label =
+          code === "system" ? t("languageSystem") : LANGUAGE_NAMES[code];
+        return (
+          <Pressable
+            key={code}
+            onPress={() => update({ language: code })}
+            accessibilityRole="radio"
+            accessibilityLabel={label}
+            accessibilityState={{ selected }}
+            style={[
+              styles.row,
+              {
+                backgroundColor: theme.boardBg,
+                borderWidth: 2,
+                borderColor: selected ? theme.xColor : "transparent",
+              },
+            ]}
+          >
+            <Text style={[styles.rowText, { color: theme.titleColor }]}>
+              {label}
+            </Text>
+            {selected ? (
+              <Text style={[styles.rowText, { color: theme.xColor }]}>✓</Text>
+            ) : null}
+          </Pressable>
+        );
+      })}
+
       <Text style={[styles.heading, { color: theme.titleColor }]}>
         {t("statsTitle")}
       </Text>
@@ -162,7 +201,6 @@ const styles = StyleSheet.create({
     borderWidth: 3,
   },
   themeName: { fontSize: 13, marginTop: 6, marginLeft: 6 },
-
   row: {
     flexDirection: "row",
     alignItems: "center",
