@@ -1,6 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text } from "react-native";
 
 export default function Square({ value, onPress, isWinning, size, theme }) {
+  const { t } = useTranslation();
   const bg = isWinning ? theme.winBg : theme.squareEmpty;
   const textColor =
     value === "X" ? theme.xColor : value === "O" ? theme.oColor : "transparent";
@@ -18,7 +20,10 @@ export default function Square({ value, onPress, isWinning, size, theme }) {
         },
       ]}
       accessibilityRole="button"
-      accessibilityLabel={value ? `Square marked ${value}` : "Empty square"}
+      //accessibilityLabel={value ? `Square marked ${value}` : "Empty square"}
+      accessibilityLabel={
+        value ? t("markedSquare", { mark: value }) : t("emptySquare")
+      }
     >
       <Text style={[styles.text, { fontSize: size * 0.5, color: textColor }]}>
         {value}

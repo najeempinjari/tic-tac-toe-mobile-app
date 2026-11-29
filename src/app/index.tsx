@@ -1,5 +1,6 @@
 import { APP_CONFIG } from "@/utils/config";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Linking,
   Pressable,
@@ -20,6 +21,7 @@ const EMPTY_BOARD: (string | null)[] = Array(APP_CONFIG.game.boardSize).fill(
 );
 
 export default function App() {
+  const { t } = useTranslation();
   const [squares, setSquares] = useState<(string | null)[]>(EMPTY_BOARD);
   const [xIsNext, setXIsNext] = useState(true);
   const [vsComputer, setVsComputer] = useState(false);
@@ -68,10 +70,15 @@ export default function App() {
     setXIsNext(true);
   };
 
+  // let status;
+  // if (winnerInfo) status = `${winnerInfo.winner} wins!`;
+  // else if (draw) status = "It's a draw!";
+  // else status = `${xIsNext ? "X" : "O"}'s turn`;
+
   let status;
-  if (winnerInfo) status = `${winnerInfo.winner} wins!`;
-  else if (draw) status = "It's a draw!";
-  else status = `${xIsNext ? "X" : "O"}'s turn`;
+  if (winnerInfo?.winner) status = t("wins", { player: winnerInfo.winner });
+  else if (draw) status = t("draw");
+  else status = t("turn", { player: xIsNext ? "X" : "O" });
 
   return (
     <SafeAreaView
@@ -79,7 +86,7 @@ export default function App() {
     >
       <RNStatusBar barStyle="light-content" />
       <Text style={[styles.title, { color: theme.titleColor }]}>
-        Tic Tac Toe
+        {t("title")}
       </Text>
       <Text style={[styles.status, { color: theme.statusColor }]}>
         {status}
@@ -97,7 +104,7 @@ export default function App() {
         onPress={resetGame}
       >
         <Text style={[styles.buttonText, { color: theme.buttonText }]}>
-          New Game
+          {t("newGame")}
         </Text>
       </Pressable>
 
@@ -109,7 +116,7 @@ export default function App() {
         }}
       >
         <Text style={styles.buttonText}>
-          Mode: {vsComputer ? "vs Computer" : "2 Player"}
+          {vsComputer ? t("modeVsComputer") : t("modeTwoPlayer")}
         </Text>
       </Pressable>
 
@@ -137,7 +144,7 @@ export default function App() {
         ))}
       </ScrollView>
       <Text style={[styles.credit, { color: theme.statusColor }]}>
-        Made by {APP_CONFIG.author}
+        {t("madeBy", { name: `{APP_CONFIG.author}` })}
       </Text>
       <View style={styles.legalRow}>
         <Pressable
@@ -147,7 +154,7 @@ export default function App() {
           onPress={() => Linking.openURL(APP_CONFIG.links.privacyPolicy)}
         >
           <Text style={[styles.legalLink, { color: theme.statusColor }]}>
-            Privacy Policy
+            {t("privacy")}
           </Text>
         </Pressable>
 
@@ -160,7 +167,7 @@ export default function App() {
           onPress={() => Linking.openURL(APP_CONFIG.links.thirdPartyNotices)}
         >
           <Text style={[styles.legalLink, { color: theme.statusColor }]}>
-            Third-Party Licenses
+            {t("thirdParty")}
           </Text>
         </Pressable>
       </View>
