@@ -1,7 +1,15 @@
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { MAX_VOLUME } from "../settings/settings";
 import { useSettings } from "../settings/SettingsContext";
+import { useStats } from "../stats/StatsContext";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
 
 export default function SettingsScreen() {
@@ -9,7 +17,7 @@ export default function SettingsScreen() {
   const { themeId, soundOn, volume, update, volumeUp, volumeDown } =
     useSettings();
   const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
-
+  const { stats, reset } = useStats();
   return (
     <ScrollView
       style={{ backgroundColor: theme.background }}
@@ -91,6 +99,53 @@ export default function SettingsScreen() {
           </Text>
         </Pressable>
       </View>
+      <Text style={[styles.heading, { color: theme.titleColor }]}>
+        {t("statsTitle")}
+      </Text>
+      <View
+        style={[
+          styles.row,
+          {
+            backgroundColor: theme.boardBg,
+            flexDirection: "column",
+            alignItems: "flex-start",
+          },
+        ]}
+      >
+        <Text
+          style={[styles.rowText, { color: theme.titleColor, marginBottom: 6 }]}
+        >
+          {t("statsTwoPlayer", {
+            x: stats.twoPlayer.x,
+            o: stats.twoPlayer.o,
+            draws: stats.twoPlayer.draws,
+          })}
+        </Text>
+        <Text style={[styles.rowText, { color: theme.titleColor }]}>
+          {t("statsVsComputer", {
+            wins: stats.vsComputer.wins,
+            losses: stats.vsComputer.losses,
+            draws: stats.vsComputer.draws,
+          })}
+        </Text>
+      </View>
+      <Pressable
+        onPress={() =>
+          Alert.alert(t("resetStatsTitle"), t("resetStatsMessage"), [
+            { text: t("cancel"), style: "cancel" },
+            { text: t("reset"), style: "destructive", onPress: reset },
+          ])
+        }
+        accessibilityRole="button"
+        style={[
+          styles.row,
+          { backgroundColor: theme.buttonBg, justifyContent: "center" },
+        ]}
+      >
+        <Text style={[styles.rowText, { color: theme.buttonText }]}>
+          {t("resetStats")}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }

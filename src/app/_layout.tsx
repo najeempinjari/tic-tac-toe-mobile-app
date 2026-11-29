@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { SettingsProvider, useSettings } from "../settings/SettingsContext";
+import { StatsProvider } from "../stats/StatsContext";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
 
 SplashScreen.preventAutoHideAsync();
@@ -38,7 +39,9 @@ function AppShell() {
 export default function RootLayout() {
   return (
     <SettingsProvider>
-      <AppShell />
+      <StatsProvider>
+        <AppShell />
+      </StatsProvider>
     </SettingsProvider>
   );
 }

@@ -1,6 +1,6 @@
 import { APP_CONFIG } from "@/utils/config";
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Linking,
@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Board from "../components/Board";
 import { useSettings } from "../settings/SettingsContext";
+import { useStats } from "../stats/StatsContext";
 import { bestMove, calculateWinner, isBoardFull } from "../utils/gameLogic";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
 import { useSounds } from "../utils/useSounds";
@@ -35,6 +36,8 @@ export default function App() {
   const winnerInfo = useMemo(() => calculateWinner(squares), [squares]);
   const draw = !winnerInfo && isBoardFull(squares);
   const { playTap, playWin, playDraw } = useSounds();
+  const { stats, record } = useStats();
+  const recordedRef = useRef(false);
 
   const handlePress = useCallback(
     (i: number) => {
@@ -69,6 +72,24 @@ export default function App() {
     if (winnerInfo) playWin();
     else if (draw) playDraw();
   }, [winnerInfo, draw, playWin, playDraw]);
+
+  useEffect(() => {
+    const over = Boolean(winnerInfo?.winner) || draw;
+    if (!over) {
+      recordedRef.current = false;
+      return;
+    }
+    if (recordedRef.current) return; // count each finished game once, however often the screen re-renders
+    recordedRef.current = true;
+    record(
+      vsComputer ? "vsComputer" : "twoPlayer",
+      winnerInfo?.winner
+        ? winnerInfo.winner === "X"
+          ? "xWin"
+          : "oWin"
+        : "draw",
+    );
+  }, [winnerInfo?.winner, draw, vsComputer, record]);
 
   const resetGame = () => {
     setSquares(EMPTY_BOARD);
@@ -124,7 +145,19 @@ export default function App() {
           {vsComputer ? t("modeVsComputer") : t("modeTwoPlayer")}
         </Text>
       </Pressable>
-
+      <Text style={[styles.stats, { color: theme.statusColor }]}>
+        {vsComputer
+          ? t("statsVsComputer", {
+              wins: stats.vsComputer.wins,
+              losses: stats.vsComputer.losses,
+              draws: stats.vsComputer.draws,
+            })
+          : t("statsTwoPlayer", {
+              x: stats.twoPlayer.x,
+              o: stats.twoPlayer.o,
+              draws: stats.twoPlayer.draws,
+            })}
+      </Text>
       <Pressable
         style={[styles.button, styles.secondaryButton]}
         onPress={() => router.push("/settings")}
@@ -180,6 +213,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: { backgroundColor: "#3a3a3c", marginTop: 12 },
   buttonText: { color: "#ffffff", fontWeight: "600", fontSize: 16 },
+  stats: { marginTop: 14, fontSize: 13, textAlign: "center" },
 
   credit: { marginTop: 18, fontSize: 11, opacity: 0.6 },
   legalRow: {

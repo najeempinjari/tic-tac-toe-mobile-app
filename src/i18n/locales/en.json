@@ -18,5 +18,13 @@
   "soundOff": "Sound: off",
   "volumeValue": "Volume {{level}} of {{max}}",
   "volumeUp": "Increase volume",
-  "volumeDown": "Decrease volume"
+  "volumeDown": "Decrease volume",
+  "statsTitle": "Your record",
+  "statsTwoPlayer": "2 Player: X {{x}} · O {{o}} · Draws {{draws}}",
+  "statsVsComputer": "vs Computer: You {{wins}} · Computer {{losses}} · Draws {{draws}}",
+  "resetStats": "Reset statistics",
+  "resetStatsTitle": "Reset statistics?",
+  "resetStatsMessage": "This clears your win record on this device.",
+  "cancel": "Cancel",
+  "reset": "Reset"
 }
