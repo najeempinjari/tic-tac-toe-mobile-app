@@ -6,19 +6,32 @@ A responsive Tic Tac Toe game for Android, built with React Native and Expo. Pla
 
 Available on the Indus AppStore.
 
+## Current Version
+
+**Version:** 1.2.0
+
+**Release:** November 2026
+
 ## Features
 
-- Two-player mode and a vs Computer mode (minimax search; the computer plays O)
-- Four color themes: Harbor, Clay, Plum, and Meadow
-- Tap, win, and draw sound effects
-- A board that adapts to any screen size and orientation
-- Screen-reader labels on every square
-- Over-the-air updates for JavaScript changes
+- **Game Modes:** Two-player mode and a vs Computer mode (minimax search; the computer plays O).
+- **Color Themes:** Four themes – Harbor, Clay, Plum, and Meadow.
+- **Sound Effects:** Tap, win, and draw sound effects with mute/unmute and volume controls.
+- **Saved Settings:** Automatically saves user preferences, including the selected theme.
+- **Game Statistics:** Tracks wins and draws locally on the device.
+- **Multilingual Support:** English, Hindi, and Marathi with an in-app language picker.
+- **Responsive Design:** A board that adapts to different screen sizes and orientations.
+- **Accessibility:** Screen-reader labels on every square.
+- **Persistent Preferences:** Settings and game statistics remain available after restarting the app.
+- **Over-the-Air Updates:** Supports JavaScript updates through Expo EAS Update.
 
 ## Tech stack
 
 - Expo SDK 57, React Native, and expo-router (file-based routing)
 - TypeScript for screens; JavaScript for components and game logic
+- `expo-localization` for device locale detection
+- `i18next` and `react-i18next` for internationalization and translations
+- `@react-native-async-storage/async-storage` for local persistence of settings and game statistics
 - Jest and React Native Testing Library
 - GitHub Actions for CI/CD; EAS Build and EAS Update for builds and over-the-air updates
 
@@ -51,12 +64,38 @@ Scan the QR code with Expo Go, or press `a` to open an Android emulator.
 ```
 src/
   app/          screens and layout (expo-router)
-  components/   Board and Square
+  components/   Board, Square, and reusable UI components
+  i18n/
+    locales/    translation files (English, Hindi, Marathi)
+  settings      Saved theme and a Settings screen
+  stats/        Win and draw record, saved on the device
   utils/        game logic, themes, sound hook, tests
-  __tests__/    screen tests
+  __tests__/    screen and utility tests
 docs/           privacy policy page (served by GitHub Pages)
 .github/        CI/CD workflows
 ```
+
+## Settings and Preferences
+
+The app provides an in-app Settings screen where users can:
+
+- Select their preferred color theme.
+- Choose the application language (English, Hindi, or Marathi).
+- Mute or unmute sound effects.
+- Adjust sound volume using predefined volume steps.
+
+User preferences are saved locally on the device using AsyncStorage.
+
+## Game Statistics
+
+The app maintains local game statistics, including:
+
+- Total wins.
+- Total draws.
+
+Statistics are stored locally on the device and persist between app sessions.
+
+No account or server synchronization is required.
 
 ## Branches and delivery
 
@@ -70,7 +109,9 @@ Work happens on short-lived `feature/*`, `fix/*`, `chore/*`, and `docs/*` branch
 
 ## Privacy
 
-The app collects no personal data. Read the [privacy policy](https://najeempinjari.github.io/tic-tac-toe-mobile-app/privacy-policy.html).
+The app collects no personal data. User preferences and game statistics are stored locally on the device using AsyncStorage. This information is not transmitted to an external server.
+
+Read the [privacy policy](https://najeempinjari.github.io/tic-tac-toe-mobile-app/privacy-policy.html).
 
 ## Third-Party Licenses
 

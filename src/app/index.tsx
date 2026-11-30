@@ -1,16 +1,19 @@
 import { APP_CONFIG } from "@/utils/config";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "expo-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Linking,
   Pressable,
   StatusBar as RNStatusBar,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Board from "../components/Board";
+import { useSettings } from "../settings/SettingsContext";
+import { useStats } from "../stats/StatsContext";
 import { bestMove, calculateWinner, isBoardFull } from "../utils/gameLogic";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
 import { useSounds } from "../utils/useSounds";
@@ -20,14 +23,21 @@ const EMPTY_BOARD: (string | null)[] = Array(APP_CONFIG.game.boardSize).fill(
 );
 
 export default function App() {
+  const { t } = useTranslation();
   const [squares, setSquares] = useState<(string | null)[]>(EMPTY_BOARD);
   const [xIsNext, setXIsNext] = useState(true);
   const [vsComputer, setVsComputer] = useState(false);
-  const [theme, setTheme] = useState(DEFAULT_THEME);
+  //const [theme, setTheme] = useState(DEFAULT_THEME);
+
+  const router = useRouter();
+  const { themeId } = useSettings();
+  const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
 
   const winnerInfo = useMemo(() => calculateWinner(squares), [squares]);
   const draw = !winnerInfo && isBoardFull(squares);
   const { playTap, playWin, playDraw } = useSounds();
+  const { stats, record } = useStats();
+  const recordedRef = useRef(false);
 
   const handlePress = useCallback(
     (i: number) => {
@@ -63,15 +73,38 @@ export default function App() {
     else if (draw) playDraw();
   }, [winnerInfo, draw, playWin, playDraw]);
 
+  useEffect(() => {
+    const over = Boolean(winnerInfo?.winner) || draw;
+    if (!over) {
+      recordedRef.current = false;
+      return;
+    }
+    if (recordedRef.current) return; // count each finished game once, however often the screen re-renders
+    recordedRef.current = true;
+    record(
+      vsComputer ? "vsComputer" : "twoPlayer",
+      winnerInfo?.winner
+        ? winnerInfo.winner === "X"
+          ? "xWin"
+          : "oWin"
+        : "draw",
+    );
+  }, [winnerInfo?.winner, draw, vsComputer, record]);
+
   const resetGame = () => {
     setSquares(EMPTY_BOARD);
     setXIsNext(true);
   };
 
+  // let status;
+  // if (winnerInfo) status = `${winnerInfo.winner} wins!`;
+  // else if (draw) status = "It's a draw!";
+  // else status = `${xIsNext ? "X" : "O"}'s turn`;
+
   let status;
-  if (winnerInfo) status = `${winnerInfo.winner} wins!`;
-  else if (draw) status = "It's a draw!";
-  else status = `${xIsNext ? "X" : "O"}'s turn`;
+  if (winnerInfo?.winner) status = t("wins", { player: winnerInfo.winner });
+  else if (draw) status = t("draw");
+  else status = t("turn", { player: xIsNext ? "X" : "O" });
 
   return (
     <SafeAreaView
@@ -79,7 +112,7 @@ export default function App() {
     >
       <RNStatusBar barStyle="light-content" />
       <Text style={[styles.title, { color: theme.titleColor }]}>
-        Tic Tac Toe
+        {t("title")}
       </Text>
       <Text style={[styles.status, { color: theme.statusColor }]}>
         {status}
@@ -97,7 +130,7 @@ export default function App() {
         onPress={resetGame}
       >
         <Text style={[styles.buttonText, { color: theme.buttonText }]}>
-          New Game
+          {t("newGame")}
         </Text>
       </Pressable>
 
@@ -109,35 +142,30 @@ export default function App() {
         }}
       >
         <Text style={styles.buttonText}>
-          Mode: {vsComputer ? "vs Computer" : "2 Player"}
+          {vsComputer ? t("modeVsComputer") : t("modeTwoPlayer")}
         </Text>
       </Pressable>
-
-      <Text style={[styles.themeLabel, { color: theme.statusColor }]}>
-        Theme
+      <Text style={[styles.stats, { color: theme.statusColor }]}>
+        {vsComputer
+          ? t("statsVsComputer", {
+              wins: stats.vsComputer.wins,
+              losses: stats.vsComputer.losses,
+              draws: stats.vsComputer.draws,
+            })
+          : t("statsTwoPlayer", {
+              x: stats.twoPlayer.x,
+              o: stats.twoPlayer.o,
+              draws: stats.twoPlayer.draws,
+            })}
       </Text>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.swatchRow}
-        contentContainerStyle={{ paddingHorizontal: 20 }}
+      <Pressable
+        style={[styles.button, styles.secondaryButton]}
+        onPress={() => router.push("/settings")}
       >
-        {THEMES.map((t) => (
-          <Pressable
-            key={t.id}
-            onPress={() => setTheme(t)}
-            style={[
-              styles.swatch,
-              {
-                backgroundColor: t.boardBg,
-                borderColor: t.id === theme.id ? t.xColor : "transparent",
-              },
-            ]}
-          />
-        ))}
-      </ScrollView>
+        <Text style={styles.buttonText}>{t("settings")}</Text>
+      </Pressable>
       <Text style={[styles.credit, { color: theme.statusColor }]}>
-        Made by {APP_CONFIG.author}
+        {t("madeBy")}
       </Text>
       <View style={styles.legalRow}>
         <Pressable
@@ -147,7 +175,7 @@ export default function App() {
           onPress={() => Linking.openURL(APP_CONFIG.links.privacyPolicy)}
         >
           <Text style={[styles.legalLink, { color: theme.statusColor }]}>
-            Privacy Policy
+            {t("privacy")}
           </Text>
         </Pressable>
 
@@ -160,7 +188,7 @@ export default function App() {
           onPress={() => Linking.openURL(APP_CONFIG.links.thirdPartyNotices)}
         >
           <Text style={[styles.legalLink, { color: theme.statusColor }]}>
-            Third-Party Licenses
+            {t("thirdParty")}
           </Text>
         </Pressable>
       </View>
@@ -185,22 +213,9 @@ const styles = StyleSheet.create({
   },
   secondaryButton: { backgroundColor: "#3a3a3c", marginTop: 12 },
   buttonText: { color: "#ffffff", fontWeight: "600", fontSize: 16 },
-  themeLabel: {
-    marginTop: 28,
-    marginBottom: 8,
-    fontSize: 13,
-    fontWeight: "600",
-    letterSpacing: 1,
-  },
-  swatchRow: { maxHeight: 60 },
-  swatch: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    marginHorizontal: 6,
-    borderWidth: 3,
-  },
-  credit: { marginTop: 18, fontSize: 11, opacity: 0.6 },
+  stats: { marginTop: 14, fontSize: 17, textAlign: "center" },
+
+  credit: { marginTop: 18, fontSize: 15, opacity: 0.6 },
   legalRow: {
     flexDirection: "row",
     alignItems: "center",
