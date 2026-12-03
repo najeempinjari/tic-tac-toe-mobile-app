@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { LANGUAGES, MAX_VOLUME } from "../settings/settings";
 import { useSettings } from "../settings/SettingsContext";
 import { useStats } from "../stats/StatsContext";
@@ -23,174 +24,195 @@ export default function SettingsScreen() {
   const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
 
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={styles.content}
+    <SafeAreaView
+      edges={["left", "right", "bottom"]}
+      style={{ flex: 1, backgroundColor: theme.background }}
     >
-      <Text style={[styles.heading, { color: theme.titleColor }]}>
-        {t("theme")}
-      </Text>
-      <View style={styles.swatchRow}>
-        {THEMES.map((th) => (
-          <Pressable
-            key={th.id}
-            onPress={() => update({ themeId: th.id })}
-            accessibilityRole="button"
-            accessibilityLabel={th.name}
-            accessibilityState={{ selected: th.id === themeId }}
-            style={[
-              styles.swatch,
-              {
-                backgroundColor: th.boardBg,
-                borderColor: th.id === themeId ? th.xColor : "transparent",
-              },
-            ]}
-          />
-        ))}
-      </View>
-      <Text style={[styles.themeName, { color: theme.statusColor }]}>
-        {theme.name}
-      </Text>
-
-      <Text style={[styles.heading, { color: theme.titleColor }]}>
-        {t("sound")}
-      </Text>
-      <Pressable
-        onPress={() => update({ soundOn: !soundOn })}
-        accessibilityRole="switch"
-        accessibilityLabel={t("sound")}
-        accessibilityState={{ checked: soundOn }}
-        style={[styles.row, { backgroundColor: theme.boardBg }]}
-      >
-        <Text style={[styles.rowText, { color: theme.titleColor }]}>
-          {soundOn ? t("soundOn") : t("soundOff")}
-        </Text>
-      </Pressable>
-      <View style={[styles.row, { backgroundColor: theme.boardBg }]}>
-        <Pressable
-          onPress={volumeDown}
-          disabled={volume <= 0}
-          accessibilityRole="button"
-          accessibilityLabel={t("volumeDown")}
-          accessibilityState={{ disabled: volume <= 0 }}
-          style={[
-            styles.stepper,
-            { backgroundColor: theme.buttonBg, opacity: volume <= 0 ? 0.4 : 1 },
-          ]}
+      <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          style={{ backgroundColor: theme.background }}
+          contentContainerStyle={styles.content}
         >
-          <Text style={[styles.stepperText, { color: theme.buttonText }]}>
-            −
+          <Text style={[styles.heading, { color: theme.titleColor }]}>
+            {t("theme")}
           </Text>
-        </Pressable>
-        <Text style={[styles.rowText, { color: theme.titleColor }]}>
-          {t("volumeValue", { level: volume, max: MAX_VOLUME })}
-        </Text>
-        <Pressable
-          onPress={volumeUp}
-          disabled={volume >= MAX_VOLUME}
-          accessibilityRole="button"
-          accessibilityLabel={t("volumeUp")}
-          accessibilityState={{ disabled: volume >= MAX_VOLUME }}
-          style={[
-            styles.stepper,
-            {
-              backgroundColor: theme.buttonBg,
-              opacity: volume >= MAX_VOLUME ? 0.4 : 1,
-            },
-          ]}
-        >
-          <Text style={[styles.stepperText, { color: theme.buttonText }]}>
-            +
+          <View style={styles.swatchRow}>
+            {THEMES.map((th) => (
+              <Pressable
+                key={th.id}
+                onPress={() => update({ themeId: th.id })}
+                accessibilityRole="button"
+                accessibilityLabel={th.name}
+                accessibilityState={{ selected: th.id === themeId }}
+                style={[
+                  styles.swatch,
+                  {
+                    backgroundColor: th.boardBg,
+                    borderColor: th.id === themeId ? th.xColor : "transparent",
+                  },
+                ]}
+              />
+            ))}
+          </View>
+          <Text style={[styles.themeName, { color: theme.statusColor }]}>
+            {theme.name}
           </Text>
-        </Pressable>
-      </View>
 
-      <Text style={[styles.heading, { color: theme.titleColor }]}>
-        {t("language")}
-      </Text>
-      {LANGUAGES.map((code) => {
-        const selected = language === code;
-        const label =
-          code === "system" ? t("languageSystem") : LANGUAGE_NAMES[code];
-        return (
+          <Text style={[styles.heading, { color: theme.titleColor }]}>
+            {t("sound")}
+          </Text>
           <Pressable
-            key={code}
-            onPress={() => update({ language: code })}
-            accessibilityRole="radio"
-            accessibilityLabel={label}
-            accessibilityState={{ selected }}
+            onPress={() => update({ soundOn: !soundOn })}
+            accessibilityRole="switch"
+            accessibilityLabel={t("sound")}
+            accessibilityState={{ checked: soundOn }}
+            style={[styles.row, { backgroundColor: theme.boardBg }]}
+          >
+            <Text style={[styles.rowText, { color: theme.titleColor }]}>
+              {soundOn ? t("soundOn") : t("soundOff")}
+            </Text>
+          </Pressable>
+          <View style={[styles.row, { backgroundColor: theme.boardBg }]}>
+            <Pressable
+              onPress={volumeDown}
+              disabled={volume <= 0}
+              accessibilityRole="button"
+              accessibilityLabel={t("volumeDown")}
+              accessibilityState={{ disabled: volume <= 0 }}
+              style={[
+                styles.stepper,
+                {
+                  backgroundColor: theme.buttonBg,
+                  opacity: volume <= 0 ? 0.4 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.stepperText, { color: theme.buttonText }]}>
+                −
+              </Text>
+            </Pressable>
+            <Text style={[styles.rowText, { color: theme.titleColor }]}>
+              {t("volumeValue", { level: volume, max: MAX_VOLUME })}
+            </Text>
+            <Pressable
+              onPress={volumeUp}
+              disabled={volume >= MAX_VOLUME}
+              accessibilityRole="button"
+              accessibilityLabel={t("volumeUp")}
+              accessibilityState={{ disabled: volume >= MAX_VOLUME }}
+              style={[
+                styles.stepper,
+                {
+                  backgroundColor: theme.buttonBg,
+                  opacity: volume >= MAX_VOLUME ? 0.4 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.stepperText, { color: theme.buttonText }]}>
+                +
+              </Text>
+            </Pressable>
+          </View>
+
+          <Text style={[styles.heading, { color: theme.titleColor }]}>
+            {t("language")}
+          </Text>
+          {LANGUAGES.map((code) => {
+            const selected = language === code;
+            const label =
+              code === "system" ? t("languageSystem") : LANGUAGE_NAMES[code];
+            return (
+              <Pressable
+                key={code}
+                onPress={() => update({ language: code })}
+                accessibilityRole="radio"
+                accessibilityLabel={label}
+                accessibilityState={{ selected }}
+                style={[
+                  styles.row,
+                  {
+                    backgroundColor: theme.boardBg,
+                    borderWidth: 2,
+                    borderColor: selected ? theme.xColor : "transparent",
+                  },
+                ]}
+              >
+                <Text style={[styles.rowText, { color: theme.titleColor }]}>
+                  {label}
+                </Text>
+                {selected ? (
+                  <Text style={[styles.rowText, { color: theme.xColor }]}>
+                    ✓
+                  </Text>
+                ) : null}
+              </Pressable>
+            );
+          })}
+
+          <Text style={[styles.heading, { color: theme.titleColor }]}>
+            {t("statsTitle")}
+          </Text>
+          <View
             style={[
               styles.row,
               {
                 backgroundColor: theme.boardBg,
-                borderWidth: 2,
-                borderColor: selected ? theme.xColor : "transparent",
+                flexDirection: "column",
+                alignItems: "flex-start",
               },
             ]}
           >
-            <Text style={[styles.rowText, { color: theme.titleColor }]}>
-              {label}
+            <Text
+              style={[
+                styles.rowText,
+                { color: theme.titleColor, marginBottom: 6 },
+              ]}
+            >
+              {t("statsTwoPlayer", {
+                x: stats.twoPlayer.x,
+                o: stats.twoPlayer.o,
+                draws: stats.twoPlayer.draws,
+              })}
             </Text>
-            {selected ? (
-              <Text style={[styles.rowText, { color: theme.xColor }]}>✓</Text>
-            ) : null}
+            <Text style={[styles.rowText, { color: theme.titleColor }]}>
+              {t("statsVsComputer", {
+                wins: stats.vsComputer.wins,
+                losses: stats.vsComputer.losses,
+                draws: stats.vsComputer.draws,
+              })}
+            </Text>
+          </View>
+          <Pressable
+            onPress={() =>
+              Alert.alert(t("resetStatsTitle"), t("resetStatsMessage"), [
+                { text: t("cancel"), style: "cancel" },
+                { text: t("reset"), style: "destructive", onPress: reset },
+              ])
+            }
+            accessibilityRole="button"
+            style={[
+              styles.row,
+              { backgroundColor: theme.buttonBg, justifyContent: "center" },
+            ]}
+          >
+            <Text style={[styles.rowText, { color: theme.buttonText }]}>
+              {t("resetStats")}
+            </Text>
           </Pressable>
-        );
-      })}
-
-      <Text style={[styles.heading, { color: theme.titleColor }]}>
-        {t("statsTitle")}
-      </Text>
-      <View
-        style={[
-          styles.row,
-          {
-            backgroundColor: theme.boardBg,
-            flexDirection: "column",
-            alignItems: "flex-start",
-          },
-        ]}
-      >
-        <Text
-          style={[styles.rowText, { color: theme.titleColor, marginBottom: 6 }]}
-        >
-          {t("statsTwoPlayer", {
-            x: stats.twoPlayer.x,
-            o: stats.twoPlayer.o,
-            draws: stats.twoPlayer.draws,
-          })}
-        </Text>
-        <Text style={[styles.rowText, { color: theme.titleColor }]}>
-          {t("statsVsComputer", {
-            wins: stats.vsComputer.wins,
-            losses: stats.vsComputer.losses,
-            draws: stats.vsComputer.draws,
-          })}
-        </Text>
-      </View>
-      <Pressable
-        onPress={() =>
-          Alert.alert(t("resetStatsTitle"), t("resetStatsMessage"), [
-            { text: t("cancel"), style: "cancel" },
-            { text: t("reset"), style: "destructive", onPress: reset },
-          ])
-        }
-        accessibilityRole="button"
-        style={[
-          styles.row,
-          { backgroundColor: theme.buttonBg, justifyContent: "center" },
-        ]}
-      >
-        <Text style={[styles.rowText, { color: theme.buttonText }]}>
-          {t("resetStats")}
-        </Text>
-      </Pressable>
-    </ScrollView>
+        </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, paddingBottom: 40 },
+  content: {
+    padding: 20,
+    paddingBottom: 40,
+    width: "100%",
+    maxWidth: 560,
+    alignSelf: "center",
+  },
   heading: { fontSize: 16, fontWeight: "700", marginTop: 24, marginBottom: 10 },
   swatchRow: { flexDirection: "row", flexWrap: "wrap" },
   swatch: {
