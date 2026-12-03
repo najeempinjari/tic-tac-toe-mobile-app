@@ -3,18 +3,22 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  LayoutChangeEvent,
   Linking,
   Pressable,
   StatusBar as RNStatusBar,
+  ScrollView,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Board from "../components/Board";
 import { useSettings } from "../settings/SettingsContext";
 import { useStats } from "../stats/StatsContext";
 import { bestMove, calculateWinner, isBoardFull } from "../utils/gameLogic";
+import { computeLayout } from "../utils/layout";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
 import { useSounds } from "../utils/useSounds";
 
@@ -24,25 +28,37 @@ const EMPTY_BOARD: (string | null)[] = Array(APP_CONFIG.game.boardSize).fill(
 
 export default function App() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const { themeId } = useSettings();
+  const { stats, record } = useStats();
+  const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
+
   const [squares, setSquares] = useState<(string | null)[]>(EMPTY_BOARD);
   const [xIsNext, setXIsNext] = useState(true);
   const [vsComputer, setVsComputer] = useState(false);
-  //const [theme, setTheme] = useState(DEFAULT_THEME);
+  const { playTap, playWin, playDraw } = useSounds();
+  const recordedRef = useRef(false);
 
-  const router = useRouter();
-  const { themeId } = useSettings();
-  const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
+  // The space the content really has, measured after the system bars are excluded.
+  // Until the first measurement (and in tests) the window size is used instead.
+  const dims = useWindowDimensions();
+  const [area, setArea] = useState<{ w: number; h: number } | null>(null);
+  const onAreaLayout = useCallback((e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setArea({ w: Math.round(width), h: Math.round(height) });
+  }, []);
+  const { landscape, boardSize } = computeLayout(
+    area?.w ?? dims.width,
+    area?.h ?? dims.height,
+  );
 
   const winnerInfo = useMemo(() => calculateWinner(squares), [squares]);
+  const winner = winnerInfo?.winner ?? null;
   const draw = !winnerInfo && isBoardFull(squares);
-  const { playTap, playWin, playDraw } = useSounds();
-  const { stats, record } = useStats();
-  const recordedRef = useRef(false);
 
   const handlePress = useCallback(
     (i: number) => {
-      // Ignore taps while the computer is choosing its move
-      if (vsComputer && !xIsNext) return;
+      if (vsComputer && !xIsNext) return; // the computer is choosing its move
       if (winnerInfo || draw || squares[i]) return;
       const next = [...squares];
       next[i] = xIsNext ? "X" : "O";
@@ -69,64 +85,67 @@ export default function App() {
   }, [xIsNext, vsComputer, squares, winnerInfo, draw]);
 
   useEffect(() => {
-    if (winnerInfo) playWin();
+    if (winner) playWin();
     else if (draw) playDraw();
-  }, [winnerInfo, draw, playWin, playDraw]);
+  }, [winner, draw, playWin, playDraw]);
 
   useEffect(() => {
-    const over = Boolean(winnerInfo?.winner) || draw;
+    const over = Boolean(winner) || draw;
     if (!over) {
       recordedRef.current = false;
       return;
     }
-    if (recordedRef.current) return; // count each finished game once, however often the screen re-renders
+    if (recordedRef.current) return; // count each finished game once
     recordedRef.current = true;
     record(
       vsComputer ? "vsComputer" : "twoPlayer",
-      winnerInfo?.winner
-        ? winnerInfo.winner === "X"
-          ? "xWin"
-          : "oWin"
-        : "draw",
+      winner ? (winner === "X" ? "xWin" : "oWin") : "draw",
     );
-  }, [winnerInfo?.winner, draw, vsComputer, record]);
+  }, [winner, draw, vsComputer, record]);
 
   const resetGame = () => {
     setSquares(EMPTY_BOARD);
     setXIsNext(true);
   };
 
-  // let status;
-  // if (winnerInfo) status = `${winnerInfo.winner} wins!`;
-  // else if (draw) status = "It's a draw!";
-  // else status = `${xIsNext ? "X" : "O"}'s turn`;
-
   let status;
-  if (winnerInfo?.winner) status = t("wins", { player: winnerInfo.winner });
+  if (winner) status = t("wins", { player: winner });
   else if (draw) status = t("draw");
   else status = t("turn", { player: xIsNext ? "X" : "O" });
 
-  return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.background }]}
-    >
-      <RNStatusBar barStyle="light-content" />
+  const compact = landscape && styles.buttonCompact;
+
+  const header = (
+    <>
       <Text style={[styles.title, { color: theme.titleColor }]}>
         {t("title")}
       </Text>
-      <Text style={[styles.status, { color: theme.statusColor }]}>
+      <Text
+        style={[
+          styles.status,
+          landscape && styles.statusCompact,
+          { color: theme.statusColor },
+        ]}
+      >
         {status}
       </Text>
+    </>
+  );
 
-      <Board
-        squares={squares}
-        onSquarePress={handlePress}
-        winningLine={winnerInfo?.line}
-        theme={theme}
-      />
+  const board = (
+    <Board
+      squares={squares}
+      onSquarePress={handlePress}
+      winningLine={winnerInfo?.line}
+      theme={theme}
+      size={boardSize}
+    />
+  );
 
+  const buttons = (
+    <>
       <Pressable
-        style={[styles.button, { backgroundColor: theme.buttonBg }]}
+        style={[styles.button, compact, { backgroundColor: theme.buttonBg }]}
         onPress={resetGame}
       >
         <Text style={[styles.buttonText, { color: theme.buttonText }]}>
@@ -135,7 +154,7 @@ export default function App() {
       </Pressable>
 
       <Pressable
-        style={[styles.button, styles.secondaryButton]}
+        style={[styles.button, styles.secondaryButton, compact]}
         onPress={() => {
           setVsComputer((v) => !v);
           resetGame();
@@ -145,6 +164,7 @@ export default function App() {
           {vsComputer ? t("modeVsComputer") : t("modeTwoPlayer")}
         </Text>
       </Pressable>
+
       <Text style={[styles.stats, { color: theme.statusColor }]}>
         {vsComputer
           ? t("statsVsComputer", {
@@ -158,12 +178,18 @@ export default function App() {
               draws: stats.twoPlayer.draws,
             })}
       </Text>
+
       <Pressable
-        style={[styles.button, styles.secondaryButton]}
+        style={[styles.button, styles.secondaryButton, compact]}
         onPress={() => router.push("/settings")}
       >
         <Text style={styles.buttonText}>{t("settings")}</Text>
       </Pressable>
+    </>
+  );
+
+  const footer = (
+    <>
       <Text style={[styles.credit, { color: theme.statusColor }]}>
         {t("madeBy")}
       </Text>
@@ -192,29 +218,76 @@ export default function App() {
           </Text>
         </Pressable>
       </View>
+    </>
+  );
+
+  return (
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.background }]}
+    >
+      <RNStatusBar barStyle="light-content" />
+      <View style={styles.fill} onLayout={onAreaLayout}>
+        {landscape ? (
+          <View style={styles.landscapeRow}>
+            <View style={styles.landscapeBoard}>{board}</View>
+            <ScrollView
+              style={styles.landscapePanel}
+              contentContainerStyle={styles.landscapePanelContent}
+            >
+              {header}
+              {buttons}
+              {footer}
+            </ScrollView>
+          </View>
+        ) : (
+          <ScrollView contentContainerStyle={styles.portraitContent}>
+            {header}
+            {board}
+            {buttons}
+            {footer}
+          </ScrollView>
+        )}
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  container: { flex: 1 },
+  fill: { flex: 1 },
+  portraitContent: {
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     padding: 16,
   },
+  landscapeRow: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+  },
+  landscapeBoard: { flex: 1, alignItems: "center", justifyContent: "center" },
+  landscapePanel: { flex: 1 },
+  landscapePanelContent: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 8,
+  },
   title: { fontSize: 28, fontWeight: "800", marginBottom: 8 },
   status: { fontSize: 18, marginBottom: 20 },
+  statusCompact: { marginBottom: 8 },
   button: {
     marginTop: 20,
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 10,
   },
+  buttonCompact: { marginTop: 8, paddingVertical: 8 },
   secondaryButton: { backgroundColor: "#3a3a3c", marginTop: 12 },
   buttonText: { color: "#ffffff", fontWeight: "600", fontSize: 16 },
-  stats: { marginTop: 14, fontSize: 17, textAlign: "center" },
-
+  stats: { marginTop: 14, fontSize: 13, textAlign: "center" },
   credit: { marginTop: 18, fontSize: 15, opacity: 0.6 },
   legalRow: {
     flexDirection: "row",

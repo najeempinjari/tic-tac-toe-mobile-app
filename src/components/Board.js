@@ -1,23 +1,24 @@
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Square from "./Square";
 
-export default function Board({ squares, onSquarePress, winningLine, theme }) {
+export default function Board({
+  squares,
+  onSquarePress,
+  winningLine,
+  theme,
+  size,
+}) {
   const { width, height } = useWindowDimensions();
-  const boardSize = Math.min(width, height) * 0.9;
-  const boardSizeCapped = Math.min(boardSize, 420);
-  const squareSize = boardSizeCapped / 3;
+  const fallback = Math.min(Math.min(width, height) * 0.9, 420);
+  // Whole-pixel squares, so three of them always fill the board exactly.
+  const squareSize = Math.max(20, Math.floor((size ?? fallback) / 3));
+  const boardSize = squareSize * 3;
 
   return (
     <View
       style={[
         styles.board,
-        {
-          width: boardSizeCapped,
-          height: boardSizeCapped,
-          backgroundColor: theme.boardBg,
-          borderRadius: 12,
-          overflow: "hidden",
-        },
+        { width: boardSize, height: boardSize, backgroundColor: theme.boardBg },
       ]}
     >
       {squares.map((value, i) => (
@@ -39,5 +40,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignSelf: "center",
+    borderRadius: 12,
+    overflow: "hidden",
   },
 });
