@@ -287,8 +287,8 @@ const styles = StyleSheet.create({
   buttonCompact: { marginTop: 8, paddingVertical: 8 },
   secondaryButton: { backgroundColor: "#3a3a3c", marginTop: 12 },
   buttonText: { color: "#ffffff", fontWeight: "600", fontSize: 16 },
-  stats: { marginTop: 14, fontSize: 13, textAlign: "center" },
-  credit: { marginTop: 18, fontSize: 15, opacity: 0.6 },
+  stats: { marginTop: 14, fontSize: 15, textAlign: "center" },
+  credit: { marginTop: 18, fontSize: 15, opacity: 0.8 },
   legalRow: {
     flexDirection: "row",
     alignItems: "center",
