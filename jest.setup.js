@@ -12,3 +12,9 @@ jest.mock("expo-localization", () => ({
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
 }));
+
+jest.mock("@expo/vector-icons", () => {
+  const MaterialCommunityIcons = () => null;
+  MaterialCommunityIcons.font = {};
+  return { MaterialCommunityIcons };
+});

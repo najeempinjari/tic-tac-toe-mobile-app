@@ -28,5 +28,10 @@
   "cancel": "रद्द करा",
   "reset": "रीसेट करा",
   "language": "भाषा",
-  "languageSystem": "डिव्हाइसची भाषा"
+  "languageSystem": "डिव्हाइसची भाषा",
+  "modeLabel": "मोड",
+  "modeTwoPlayerShort": "2 खेळाडू",
+  "modeVsComputerShort": "संगणकाविरुद्ध",
+  "hintNewGame": "नवीन खेळ सुरू करा",
+  "hintSettings": "थीम, ध्वनी, भाषा आणि आकडेवारी"
 }

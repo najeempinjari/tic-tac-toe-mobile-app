@@ -2,6 +2,8 @@
 
 This application uses the following open-source libraries:
 
+- **@expo/vector-icons@15.1.1** — MIT
+  - **MaterialCommunityIcons** (bundled icon font; vendored via `react-native-vector-icons` under MIT; upstream Material Design Icons licensed under Apache-2.0 / SIL OFL 1.1)
 - **@react-native-async-storage/async-storage@2.2.0** — MIT
 - **expo@57.0.24** — MIT
 - **expo-audio@57.0.5** — MIT
