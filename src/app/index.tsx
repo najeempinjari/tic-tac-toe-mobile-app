@@ -14,7 +14,9 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ActionButton from "../components/ActionButton";
 import Board from "../components/Board";
+import SegmentedControl from "../components/SegmentedControl";
 import { useSettings } from "../settings/SettingsContext";
 import { useStats } from "../stats/StatsContext";
 import { bestMove, calculateWinner, isBoardFull } from "../utils/gameLogic";
@@ -113,8 +115,6 @@ export default function App() {
   else if (draw) status = t("draw");
   else status = t("turn", { player: xIsNext ? "X" : "O" });
 
-  const compact = landscape && styles.buttonCompact;
-
   const header = (
     <>
       <Text style={[styles.title, { color: theme.titleColor }]}>
@@ -143,49 +143,68 @@ export default function App() {
   );
 
   const buttons = (
-    <>
-      <Pressable
-        style={[styles.button, compact, { backgroundColor: theme.buttonBg }]}
+    <View style={[styles.actionStrip, landscape && styles.actionStripCompact]}>
+      <ActionButton
+        icon="restart"
+        label={t("newGame")}
+        hint={t("hintNewGame")}
         onPress={resetGame}
-      >
-        <Text style={[styles.buttonText, { color: theme.buttonText }]}>
-          {t("newGame")}
-        </Text>
-      </Pressable>
+        theme={theme}
+        compact={landscape}
+        primary
+      />
+      <ActionButton
+        icon="cog-outline"
+        label={t("settings")}
+        hint={t("hintSettings")}
+        onPress={() => router.push("/settings")}
+        theme={theme}
+        compact={landscape}
+      />
+    </View>
+  );
 
-      <Pressable
-        style={[styles.button, styles.secondaryButton, compact]}
-        onPress={() => {
-          setVsComputer((v) => !v);
+  const modeSwitch = (
+    <View style={[styles.modeRow, landscape && styles.modeRowCompact]}>
+      <SegmentedControl
+        accessibilityLabel={t("modeLabel")}
+        segments={[
+          {
+            value: "twoPlayer",
+            label: t("modeTwoPlayerShort"),
+            icon: "account-multiple",
+          },
+          {
+            value: "vsComputer",
+            label: t("modeVsComputerShort"),
+            icon: "robot-outline",
+          },
+        ]}
+        value={vsComputer ? "vsComputer" : "twoPlayer"}
+        onChange={(mode) => {
+          setVsComputer(mode === "vsComputer");
           resetGame();
         }}
-      >
-        <Text style={styles.buttonText}>
-          {vsComputer ? t("modeVsComputer") : t("modeTwoPlayer")}
-        </Text>
-      </Pressable>
+        theme={theme}
+        compact={landscape}
+      />
+    </View>
+  );
 
-      <Text style={[styles.stats, { color: theme.statusColor }]}>
-        {vsComputer
-          ? t("statsVsComputer", {
-              wins: stats.vsComputer.wins,
-              losses: stats.vsComputer.losses,
-              draws: stats.vsComputer.draws,
-            })
-          : t("statsTwoPlayer", {
-              x: stats.twoPlayer.x,
-              o: stats.twoPlayer.o,
-              draws: stats.twoPlayer.draws,
-            })}
-      </Text>
-
-      <Pressable
-        style={[styles.button, styles.secondaryButton, compact]}
-        onPress={() => router.push("/settings")}
-      >
-        <Text style={styles.buttonText}>{t("settings")}</Text>
-      </Pressable>
-    </>
+  const statsLine = (
+    <Text style={[styles.stats, { color: theme.statusColor }]}>
+      {vsComputer
+        ? t("statsVsComputer", {
+            wins: stats.vsComputer.wins,
+            losses: stats.vsComputer.losses,
+            draws: stats.vsComputer.draws,
+          })
+        : t("statsTwoPlayer", {
+            x: stats.twoPlayer.x,
+            o: stats.twoPlayer.o,
+            draws: stats.twoPlayer.draws,
+          })}
+    </Text>
   );
 
   const footer = (
@@ -236,6 +255,8 @@ export default function App() {
             >
               {header}
               {buttons}
+              {modeSwitch}
+              {statsLine}
               {footer}
             </ScrollView>
           </View>
@@ -244,6 +265,8 @@ export default function App() {
             {header}
             {board}
             {buttons}
+            {modeSwitch}
+            {statsLine}
             {footer}
           </ScrollView>
         )}
@@ -278,15 +301,22 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "800", marginBottom: 8 },
   status: { fontSize: 18, marginBottom: 20 },
   statusCompact: { marginBottom: 8 },
-  button: {
+  actionStrip: {
+    flexDirection: "row",
+    gap: 10,
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
     marginTop: 20,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 10,
   },
-  buttonCompact: { marginTop: 8, paddingVertical: 8 },
-  secondaryButton: { backgroundColor: "#3a3a3c", marginTop: 12 },
-  buttonText: { color: "#ffffff", fontWeight: "600", fontSize: 16 },
+  actionStripCompact: { marginTop: 8 },
+  modeRow: {
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    marginTop: 12,
+  },
+  modeRowCompact: { marginTop: 8 },
   stats: { marginTop: 14, fontSize: 15, textAlign: "center" },
   credit: { marginTop: 18, fontSize: 15, opacity: 0.8 },
   legalRow: {

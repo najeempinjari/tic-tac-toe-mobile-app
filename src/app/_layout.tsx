@@ -1,4 +1,5 @@
-// src/app/_layout.tsx
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
@@ -14,14 +15,15 @@ function AppShell() {
   const { loaded, themeId, language } = useSettings();
   const { t } = useTranslation();
   const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
+  const [fontsLoaded, fontError] = useFonts(MaterialCommunityIcons.font);
 
   useEffect(() => {
     i18n.changeLanguage(resolveLanguage(language));
   }, [language]);
 
   useEffect(() => {
-    if (loaded) SplashScreen.hideAsync();
-  }, [loaded]);
+    if (loaded && (fontsLoaded || fontError)) SplashScreen.hideAsync();
+  }, [loaded, fontsLoaded, fontError]);
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
