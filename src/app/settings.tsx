@@ -9,6 +9,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import SettingsCard from "../components/SettingsCard";
+import SettingSwitchRow from "../components/SettingSwitchRow";
+import ThemePicker from "../components/ThemePicker";
 import VolumeSlider from "../components/VolumeSlider";
 import { LANGUAGES, MAX_VOLUME } from "../settings/settings";
 import { useSettings } from "../settings/SettingsContext";
@@ -23,6 +26,7 @@ export default function SettingsScreen() {
   const { themeId, soundOn, volume, language, update } = useSettings();
   const { stats, reset } = useStats();
   const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
+
   const volumeIcon =
     !soundOn || volume === 0
       ? "volume-off"
@@ -31,6 +35,7 @@ export default function SettingsScreen() {
         : volume <= 7
           ? "volume-medium"
           : "volume-high";
+  const volumeText = t("volumeValue", { level: volume, max: MAX_VOLUME });
 
   return (
     <SafeAreaView
@@ -38,59 +43,29 @@ export default function SettingsScreen() {
       style={{ flex: 1, backgroundColor: theme.background }}
     >
       <ScrollView contentContainerStyle={styles.content}>
-        <ScrollView
-          style={{ backgroundColor: theme.background }}
-          contentContainerStyle={styles.content}
-        >
-          <Text style={[styles.heading, { color: theme.titleColor }]}>
-            {t("theme")}
-          </Text>
-          <View style={styles.swatchRow}>
-            {THEMES.map((th) => (
-              <Pressable
-                key={th.id}
-                onPress={() => update({ themeId: th.id })}
-                accessibilityRole="button"
-                accessibilityLabel={th.name}
-                accessibilityState={{ selected: th.id === themeId }}
-                style={[
-                  styles.swatch,
-                  {
-                    backgroundColor: th.boardBg,
-                    borderColor: th.id === themeId ? th.xColor : "transparent",
-                  },
-                ]}
-              />
-            ))}
-          </View>
-          <Text style={[styles.themeName, { color: theme.statusColor }]}>
-            {theme.name}
-          </Text>
+        <SettingsCard icon="palette-outline" title={t("theme")} theme={theme}>
+          <ThemePicker
+            themes={THEMES}
+            selectedId={themeId}
+            onSelect={(id) => update({ themeId: id })}
+            accent={theme.buttonBg}
+            onAccent={theme.buttonText}
+            label={t("theme")}
+          />
+        </SettingsCard>
 
-          <Text style={[styles.heading, { color: theme.titleColor }]}>
-            {t("sound")}
-          </Text>
-          <Pressable
-            onPress={() => update({ soundOn: !soundOn })}
-            accessibilityRole="switch"
-            accessibilityLabel={t("sound")}
-            accessibilityState={{ checked: soundOn }}
-            style={[styles.row, { backgroundColor: theme.boardBg }]}
-          >
-            <Text style={[styles.rowText, { color: theme.titleColor }]}>
-              {soundOn ? t("soundOn") : t("soundOff")}
-            </Text>
-          </Pressable>
-          <View
-            style={[
-              styles.row,
-              {
-                backgroundColor: theme.boardBg,
-                flexDirection: "column",
-                alignItems: "stretch",
-              },
-            ]}
-          >
+        <SettingsCard
+          icon="volume-high"
+          title={t("soundAndFeedback")}
+          theme={theme}
+        >
+          <SettingSwitchRow
+            label={t("sound")}
+            value={soundOn}
+            onValueChange={(value) => update({ soundOn: value })}
+            theme={theme}
+          />
+          <View style={styles.volumeBlock}>
             <View style={styles.volumeHeader}>
               <MaterialCommunityIcons
                 name={volumeIcon}
@@ -98,7 +73,7 @@ export default function SettingsScreen() {
                 color={theme.titleColor}
               />
               <Text style={[styles.rowText, { color: theme.titleColor }]}>
-                {t("volumeValue", { level: volume, max: MAX_VOLUME })}
+                {volumeText}
               </Text>
             </View>
             <VolumeSlider
@@ -112,79 +87,75 @@ export default function SettingsScreen() {
               }
               theme={theme}
               label={t("volume")}
-              valueText={t("volumeValue", { level: volume, max: MAX_VOLUME })}
+              valueText={volumeText}
               dimmed={!soundOn}
             />
           </View>
+        </SettingsCard>
 
-          <Text style={[styles.heading, { color: theme.titleColor }]}>
-            {t("language")}
-          </Text>
-          {LANGUAGES.map((code) => {
-            const selected = language === code;
-            const label =
-              code === "system" ? t("languageSystem") : LANGUAGE_NAMES[code];
-            return (
-              <Pressable
-                key={code}
-                onPress={() => update({ language: code })}
-                accessibilityRole="radio"
-                accessibilityLabel={label}
-                accessibilityState={{ selected }}
-                style={[
-                  styles.row,
-                  {
-                    backgroundColor: theme.boardBg,
-                    borderWidth: 2,
-                    borderColor: selected ? theme.xColor : "transparent",
-                  },
-                ]}
-              >
-                <Text style={[styles.rowText, { color: theme.titleColor }]}>
-                  {label}
-                </Text>
-                {selected ? (
-                  <Text style={[styles.rowText, { color: theme.xColor }]}>
-                    ✓
+        <SettingsCard icon="translate" title={t("language")} theme={theme}>
+          <View style={styles.choices}>
+            {LANGUAGES.map((code) => {
+              const selected = language === code;
+              const label =
+                code === "system" ? t("languageSystem") : LANGUAGE_NAMES[code];
+              return (
+                <Pressable
+                  key={code}
+                  onPress={() => update({ language: code })}
+                  accessibilityRole="radio"
+                  accessibilityLabel={label}
+                  accessibilityState={{ selected }}
+                  style={[
+                    styles.choice,
+                    selected && { backgroundColor: theme.buttonBg },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.rowText,
+                      { color: selected ? theme.buttonText : theme.titleColor },
+                    ]}
+                  >
+                    {label}
                   </Text>
-                ) : null}
-              </Pressable>
-            );
-          })}
+                  {selected ? (
+                    <MaterialCommunityIcons
+                      name="check"
+                      size={20}
+                      color={theme.buttonText}
+                    />
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        </SettingsCard>
 
-          <Text style={[styles.heading, { color: theme.titleColor }]}>
-            {t("statsTitle")}
-          </Text>
-          <View
+        <SettingsCard
+          icon="chart-box-outline"
+          title={t("statsTitle")}
+          theme={theme}
+        >
+          <Text
             style={[
-              styles.row,
-              {
-                backgroundColor: theme.boardBg,
-                flexDirection: "column",
-                alignItems: "flex-start",
-              },
+              styles.rowText,
+              { color: theme.titleColor, marginBottom: 6 },
             ]}
           >
-            <Text
-              style={[
-                styles.rowText,
-                { color: theme.titleColor, marginBottom: 6 },
-              ]}
-            >
-              {t("statsTwoPlayer", {
-                x: stats.twoPlayer.x,
-                o: stats.twoPlayer.o,
-                draws: stats.twoPlayer.draws,
-              })}
-            </Text>
-            <Text style={[styles.rowText, { color: theme.titleColor }]}>
-              {t("statsVsComputer", {
-                wins: stats.vsComputer.wins,
-                losses: stats.vsComputer.losses,
-                draws: stats.vsComputer.draws,
-              })}
-            </Text>
-          </View>
+            {t("statsTwoPlayer", {
+              x: stats.twoPlayer.x,
+              o: stats.twoPlayer.o,
+              draws: stats.twoPlayer.draws,
+            })}
+          </Text>
+          <Text style={[styles.rowText, { color: theme.titleColor }]}>
+            {t("statsVsComputer", {
+              wins: stats.vsComputer.wins,
+              losses: stats.vsComputer.losses,
+              draws: stats.vsComputer.draws,
+            })}
+          </Text>
           <Pressable
             onPress={() =>
               Alert.alert(t("resetStatsTitle"), t("resetStatsMessage"), [
@@ -193,16 +164,18 @@ export default function SettingsScreen() {
               ])
             }
             accessibilityRole="button"
-            style={[
-              styles.row,
-              { backgroundColor: theme.buttonBg, justifyContent: "center" },
-            ]}
+            style={[styles.resetButton, { borderColor: theme.squareBorder }]}
           >
-            <Text style={[styles.rowText, { color: theme.buttonText }]}>
+            <MaterialCommunityIcons
+              name="delete-outline"
+              size={20}
+              color={theme.titleColor}
+            />
+            <Text style={[styles.rowText, { color: theme.titleColor }]}>
               {t("resetStats")}
             </Text>
           </Pressable>
-        </ScrollView>
+        </SettingsCard>
       </ScrollView>
     </SafeAreaView>
   );
@@ -211,34 +184,37 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   content: {
     padding: 20,
+    paddingTop: 4,
     paddingBottom: 40,
     width: "100%",
     maxWidth: 560,
     alignSelf: "center",
   },
-  heading: { fontSize: 16, fontWeight: "700", marginTop: 24, marginBottom: 10 },
-  swatchRow: { flexDirection: "row", flexWrap: "wrap" },
-  swatch: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    margin: 6,
-    borderWidth: 3,
-  },
-  themeName: { fontSize: 13, marginTop: 6, marginLeft: 6 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 14,
-    borderRadius: 10,
-    marginBottom: 10,
-  },
   rowText: { fontSize: 16, flexShrink: 1 },
+  volumeBlock: { marginTop: 8 },
   volumeHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     marginBottom: 4,
+  },
+  choices: { gap: 6 },
+  choice: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 14,
+    borderRadius: 12,
+  },
+  resetButton: {
+    marginTop: 12,
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 12,
   },
 });
