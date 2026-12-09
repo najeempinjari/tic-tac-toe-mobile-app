@@ -1,9 +1,8 @@
-// src/settings/settings.test.ts
 import {
-    DEFAULT_SETTINGS,
-    MAX_VOLUME,
-    effectiveVolume,
-    sanitizeSettings,
+  DEFAULT_SETTINGS,
+  MAX_VOLUME,
+  effectiveVolume,
+  sanitizeSettings,
 } from "./settings";
 
 describe("sanitizeSettings", () => {
@@ -16,6 +15,7 @@ describe("sanitizeSettings", () => {
         soundOn: "yes",
         volume: "loud",
         language: "xx",
+        hapticsOn: "maybe",
       }),
     ).toEqual(DEFAULT_SETTINGS);
   });
@@ -26,8 +26,20 @@ describe("sanitizeSettings", () => {
       soundOn: false,
       volume: 4,
       language: "hi",
+      hapticsOn: false,
     };
     expect(sanitizeSettings(saved)).toEqual(saved);
+  });
+
+  test("haptics are on for settings saved before the option existed", () => {
+    expect(
+      sanitizeSettings({
+        themeId: "plum",
+        soundOn: true,
+        volume: 7,
+        language: "en",
+      }).hapticsOn,
+    ).toBe(true);
   });
 
   test("rejects an unknown theme", () => {

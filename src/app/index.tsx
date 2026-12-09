@@ -23,6 +23,7 @@ import { isLightColor } from "../utils/color";
 import { bestMove, calculateWinner, isBoardFull } from "../utils/gameLogic";
 import { computeLayout } from "../utils/layout";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
+import { useHaptics } from "../utils/useHaptics";
 import { useSounds } from "../utils/useSounds";
 
 const EMPTY_BOARD: (string | null)[] = Array(APP_CONFIG.game.boardSize).fill(
@@ -40,6 +41,12 @@ export default function App() {
   const [xIsNext, setXIsNext] = useState(true);
   const [vsComputer, setVsComputer] = useState(false);
   const { playTap, playWin, playDraw } = useSounds();
+  const {
+    tap: hapticTap,
+    win: hapticWin,
+    lose: hapticLose,
+    draw: hapticDraw,
+  } = useHaptics();
   const recordedRef = useRef(false);
 
   // The space the content really has, measured after the system bars are excluded.
@@ -68,8 +75,9 @@ export default function App() {
       setSquares(next);
       setXIsNext((prev) => !prev);
       playTap();
+      hapticTap();
     },
-    [vsComputer, squares, xIsNext, winnerInfo, draw, playTap],
+    [vsComputer, squares, xIsNext, winnerInfo, draw, playTap, hapticTap],
   );
 
   useEffect(() => {
@@ -88,9 +96,24 @@ export default function App() {
   }, [xIsNext, vsComputer, squares, winnerInfo, draw]);
 
   useEffect(() => {
-    if (winner) playWin();
-    else if (draw) playDraw();
-  }, [winner, draw, playWin, playDraw]);
+    if (winner) {
+      playWin();
+      if (vsComputer && winner === "O") hapticLose();
+      else hapticWin();
+    } else if (draw) {
+      playDraw();
+      hapticDraw();
+    }
+  }, [
+    winner,
+    draw,
+    vsComputer,
+    playWin,
+    playDraw,
+    hapticWin,
+    hapticLose,
+    hapticDraw,
+  ]);
 
   useEffect(() => {
     const over = Boolean(winner) || draw;

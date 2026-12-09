@@ -18,6 +18,7 @@ type Props = {
   label: string; // the name a screen reader announces, for example "Volume"
   valueText: string; // the spoken value, for example "Volume 7 of 10"
   dimmed?: boolean;
+  onStep?: () => void; // called each time the level changes, for haptic feedback
 };
 
 const THUMB = 28;
@@ -34,6 +35,7 @@ export default function VolumeSlider({
   label,
   valueText,
   dimmed = false,
+  onStep,
 }: Props) {
   const [width, setWidth] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -45,12 +47,18 @@ export default function VolumeSlider({
   // never while rendering, so it can read the current props and state directly.
   const emitFromX = (x: number) => {
     const level = levelFromPosition(x - INSET, usable, max);
-    if (level !== value) onChange(level);
+    if (level !== value) {
+      onChange(level);
+      onStep?.();
+    }
   };
 
   const adjust = (delta: number) => {
     const next = Math.min(max, Math.max(0, value + delta));
-    if (next !== value) onChange(next);
+    if (next !== value) {
+      onChange(next);
+      onStep?.();
+    }
   };
 
   return (
