@@ -19,6 +19,7 @@ import Board from "../components/Board";
 import SegmentedControl from "../components/SegmentedControl";
 import { useSettings } from "../settings/SettingsContext";
 import { useStats } from "../stats/StatsContext";
+import { isLightColor } from "../utils/color";
 import { bestMove, calculateWinner, isBoardFull } from "../utils/gameLogic";
 import { computeLayout } from "../utils/layout";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
@@ -244,7 +245,12 @@ export default function App() {
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.background }]}
     >
-      <RNStatusBar barStyle="light-content" />
+      <RNStatusBar
+        barStyle={
+          isLightColor(theme.background) ? "dark-content" : "light-content"
+        }
+      />
+
       <View style={styles.fill} onLayout={onAreaLayout}>
         {landscape ? (
           <View style={styles.landscapeRow}>
@@ -318,15 +324,15 @@ const styles = StyleSheet.create({
   },
   modeRowCompact: { marginTop: 8 },
   stats: { marginTop: 14, fontSize: 15, textAlign: "center" },
-  credit: { marginTop: 18, fontSize: 15, opacity: 0.8 },
+  credit: { marginTop: 18, fontSize: 15, opacity: 0.9 },
   legalRow: {
     flexDirection: "row",
     alignItems: "center",
     marginTop: 4,
   },
   legalLink: {
-    fontSize: 11,
-    opacity: 0.6,
+    fontSize: 12,
+    opacity: 0.9,
     textDecorationLine: "underline",
   },
   separator: {

@@ -26,18 +26,27 @@ test("choosing a theme saves it", async () => {
   });
 });
 
-test("volume steps down, mute works, and volume up unmutes", async () => {
+test("the volume slider adjusts in steps, mute works, and raising the volume unmutes", async () => {
   await render(
     <SettingsProvider>
       <SettingsScreen />
     </SettingsProvider>,
   );
+  const adjust = (actionName: "increment" | "decrement") =>
+    fireEvent(
+      screen.getByRole("adjustable", { name: "Volume" }),
+      "accessibilityAction",
+      {
+        nativeEvent: { actionName },
+      },
+    );
+
   expect(screen.getByText("Volume 10 of 10")).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText("Decrease volume"));
+  await adjust("decrement");
   expect(screen.getByText("Volume 9 of 10")).toBeTruthy();
   await fireEvent.press(screen.getByRole("switch"));
   expect(screen.getByText("Sound: off")).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText("Increase volume"));
+  await adjust("increment");
   expect(screen.getByText("Sound: on")).toBeTruthy();
   expect(screen.getByText("Volume 10 of 10")).toBeTruthy();
 });
