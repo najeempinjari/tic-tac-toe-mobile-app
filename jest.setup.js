@@ -22,3 +22,13 @@ jest.mock("@expo/vector-icons", () => {
 jest.mock("./src/utils/useReduceMotion", () => ({
   useReduceMotion: () => true,
 }));
+
+jest.mock("expo-haptics", () => ({
+  performAndroidHapticsAsync: jest.fn(() => Promise.resolve()),
+  AndroidHaptics: {
+    Clock_Tick: "clock-tick",
+    Confirm: "confirm",
+    Reject: "reject",
+    Long_Press: "long-press",
+  },
+}));
