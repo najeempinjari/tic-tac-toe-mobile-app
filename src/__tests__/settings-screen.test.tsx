@@ -26,6 +26,7 @@ test("choosing a theme saves it", async () => {
   });
 });
 
+// fragment: replace the volume test in src/__tests__/settings-screen.test.tsx
 test("the volume slider adjusts in steps, mute works, and raising the volume unmutes", async () => {
   await render(
     <SettingsProvider>
@@ -40,13 +41,15 @@ test("the volume slider adjusts in steps, mute works, and raising the volume unm
         nativeEvent: { actionName },
       },
     );
+  const soundSwitch = () => screen.getByRole("switch", { name: "Sound" });
 
   expect(screen.getByText("Volume 10 of 10")).toBeTruthy();
   await adjust("decrement");
   expect(screen.getByText("Volume 9 of 10")).toBeTruthy();
-  await fireEvent.press(screen.getByRole("switch"));
-  expect(screen.getByText("Sound: off")).toBeTruthy();
+  expect(soundSwitch().props.value).toBe(true);
+  await fireEvent(soundSwitch(), "valueChange", false);
+  expect(soundSwitch().props.value).toBe(false);
   await adjust("increment");
-  expect(screen.getByText("Sound: on")).toBeTruthy();
+  expect(soundSwitch().props.value).toBe(true);
   expect(screen.getByText("Volume 10 of 10")).toBeTruthy();
 });
