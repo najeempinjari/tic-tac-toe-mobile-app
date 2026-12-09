@@ -18,3 +18,7 @@ jest.mock("@expo/vector-icons", () => {
   MaterialCommunityIcons.font = {};
   return { MaterialCommunityIcons };
 });
+
+jest.mock("./src/utils/useReduceMotion", () => ({
+  useReduceMotion: () => true,
+}));

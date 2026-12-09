@@ -27,6 +27,7 @@ export default function Board({
           value={value}
           size={squareSize}
           isWinning={winningLine?.includes(i)}
+          winOrder={winningLine ? winningLine.indexOf(i) : 0}
           onPress={() => onSquarePress(i)}
           theme={theme}
         />
