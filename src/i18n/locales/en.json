@@ -35,5 +35,6 @@
   "hintNewGame": "Start a new game",
   "hintSettings": "Theme, sound, language and statistics",
   "volume": "Volume",
-  "soundAndFeedback": "Sound and feedback"
+  "soundAndFeedback": "Sound and feedback",
+  "haptics": "Haptic feedback"
 }

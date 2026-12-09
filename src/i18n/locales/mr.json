@@ -35,5 +35,6 @@
   "hintNewGame": "नवीन खेळ सुरू करा",
   "hintSettings": "थीम, ध्वनी, भाषा आणि आकडेवारी",
   "volume": "आवाज",
-  "soundAndFeedback": "ध्वनी आणि फीडबॅक"
+  "soundAndFeedback": "ध्वनी आणि फीडबॅक",
+  "haptics": "व्हायब्रेशन फीडबॅक"
 }

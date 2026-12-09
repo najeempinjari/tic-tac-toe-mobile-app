@@ -1,4 +1,3 @@
-// src/settings/settings.ts
 import { THEMES } from "../utils/themes";
 
 export type Language = "system" | "en" | "hi" | "mr";
@@ -10,6 +9,7 @@ export type Settings = {
   soundOn: boolean;
   volume: number; // whole steps from 0 to MAX_VOLUME
   language: Language;
+  hapticsOn: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   soundOn: true,
   volume: MAX_VOLUME,
   language: "system",
+  hapticsOn: true,
 };
 
 export function sanitizeSettings(input: unknown): Settings {
@@ -37,7 +38,9 @@ export function sanitizeSettings(input: unknown): Settings {
   const language = LANGUAGES.includes(o.language as Language)
     ? (o.language as Language)
     : DEFAULT_SETTINGS.language;
-  return { themeId, soundOn, volume, language };
+  const hapticsOn =
+    typeof o.hapticsOn === "boolean" ? o.hapticsOn : DEFAULT_SETTINGS.hapticsOn;
+  return { themeId, soundOn, volume, language, hapticsOn };
 }
 
 export function effectiveVolume(

@@ -17,13 +17,16 @@ import { LANGUAGES, MAX_VOLUME } from "../settings/settings";
 import { useSettings } from "../settings/SettingsContext";
 import { useStats } from "../stats/StatsContext";
 import { DEFAULT_THEME, THEMES } from "../utils/themes";
+import { useHaptics } from "../utils/useHaptics";
 
 // Language names are shown in their own language on purpose.
 const LANGUAGE_NAMES = { en: "English", hi: "हिन्दी", mr: "मराठी" } as const;
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const { themeId, soundOn, volume, language, update } = useSettings();
+  const { themeId, soundOn, volume, language, update, hapticsOn } =
+    useSettings();
+  const { step: hapticStep } = useHaptics();
   const { stats, reset } = useStats();
   const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
 
@@ -47,7 +50,10 @@ export default function SettingsScreen() {
           <ThemePicker
             themes={THEMES}
             selectedId={themeId}
-            onSelect={(id) => update({ themeId: id })}
+            onSelect={(id) => {
+              if (id !== themeId) hapticStep();
+              update({ themeId: id });
+            }}
             accent={theme.buttonBg}
             onAccent={theme.buttonText}
             label={t("theme")}
@@ -89,8 +95,15 @@ export default function SettingsScreen() {
               label={t("volume")}
               valueText={volumeText}
               dimmed={!soundOn}
+              onStep={hapticStep}
             />
           </View>
+          <SettingSwitchRow
+            label={t("haptics")}
+            value={hapticsOn}
+            onValueChange={(value) => update({ hapticsOn: value })}
+            theme={theme}
+          />
         </SettingsCard>
 
         <SettingsCard icon="translate" title={t("language")} theme={theme}>
