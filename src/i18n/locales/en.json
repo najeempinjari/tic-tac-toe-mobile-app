@@ -33,5 +33,6 @@
   "modeTwoPlayerShort": "2 Player",
   "modeVsComputerShort": "vs Computer",
   "hintNewGame": "Start a new game",
-  "hintSettings": "Theme, sound, language and statistics"
+  "hintSettings": "Theme, sound, language and statistics",
+  "volume": "Volume"
 }
