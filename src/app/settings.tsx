@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -8,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import VolumeSlider from "../components/VolumeSlider";
 import { LANGUAGES, MAX_VOLUME } from "../settings/settings";
 import { useSettings } from "../settings/SettingsContext";
 import { useStats } from "../stats/StatsContext";
@@ -18,10 +20,17 @@ const LANGUAGE_NAMES = { en: "English", hi: "हिन्दी", mr: "मरा
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const { themeId, soundOn, volume, language, update, volumeUp, volumeDown } =
-    useSettings();
+  const { themeId, soundOn, volume, language, update } = useSettings();
   const { stats, reset } = useStats();
   const theme = THEMES.find((x) => x.id === themeId) ?? DEFAULT_THEME;
+  const volumeIcon =
+    !soundOn || volume === 0
+      ? "volume-off"
+      : volume <= 3
+        ? "volume-low"
+        : volume <= 7
+          ? "volume-medium"
+          : "volume-high";
 
   return (
     <SafeAreaView
@@ -72,46 +81,40 @@ export default function SettingsScreen() {
               {soundOn ? t("soundOn") : t("soundOff")}
             </Text>
           </Pressable>
-          <View style={[styles.row, { backgroundColor: theme.boardBg }]}>
-            <Pressable
-              onPress={volumeDown}
-              disabled={volume <= 0}
-              accessibilityRole="button"
-              accessibilityLabel={t("volumeDown")}
-              accessibilityState={{ disabled: volume <= 0 }}
-              style={[
-                styles.stepper,
-                {
-                  backgroundColor: theme.buttonBg,
-                  opacity: volume <= 0 ? 0.4 : 1,
-                },
-              ]}
-            >
-              <Text style={[styles.stepperText, { color: theme.buttonText }]}>
-                −
+          <View
+            style={[
+              styles.row,
+              {
+                backgroundColor: theme.boardBg,
+                flexDirection: "column",
+                alignItems: "stretch",
+              },
+            ]}
+          >
+            <View style={styles.volumeHeader}>
+              <MaterialCommunityIcons
+                name={volumeIcon}
+                size={22}
+                color={theme.titleColor}
+              />
+              <Text style={[styles.rowText, { color: theme.titleColor }]}>
+                {t("volumeValue", { level: volume, max: MAX_VOLUME })}
               </Text>
-            </Pressable>
-            <Text style={[styles.rowText, { color: theme.titleColor }]}>
-              {t("volumeValue", { level: volume, max: MAX_VOLUME })}
-            </Text>
-            <Pressable
-              onPress={volumeUp}
-              disabled={volume >= MAX_VOLUME}
-              accessibilityRole="button"
-              accessibilityLabel={t("volumeUp")}
-              accessibilityState={{ disabled: volume >= MAX_VOLUME }}
-              style={[
-                styles.stepper,
-                {
-                  backgroundColor: theme.buttonBg,
-                  opacity: volume >= MAX_VOLUME ? 0.4 : 1,
-                },
-              ]}
-            >
-              <Text style={[styles.stepperText, { color: theme.buttonText }]}>
-                +
-              </Text>
-            </Pressable>
+            </View>
+            <VolumeSlider
+              value={volume}
+              max={MAX_VOLUME}
+              // raising the volume while muted unmutes; dragging to 0 leaves the sound setting alone
+              onChange={(level) =>
+                update(
+                  level > 0 ? { volume: level, soundOn: true } : { volume: 0 },
+                )
+              }
+              theme={theme}
+              label={t("volume")}
+              valueText={t("volumeValue", { level: volume, max: MAX_VOLUME })}
+              dimmed={!soundOn}
+            />
           </View>
 
           <Text style={[styles.heading, { color: theme.titleColor }]}>
@@ -232,12 +235,10 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   rowText: { fontSize: 16, flexShrink: 1 },
-  stepper: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  volumeHeader: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 10,
+    marginBottom: 4,
   },
-  stepperText: { fontSize: 24, fontWeight: "700" },
 });

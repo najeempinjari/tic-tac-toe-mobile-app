@@ -33,5 +33,6 @@
   "modeTwoPlayerShort": "2 खिलाड़ी",
   "modeVsComputerShort": "कंप्यूटर के विरुद्ध",
   "hintNewGame": "नया खेल शुरू करें",
-  "hintSettings": "थीम, ध्वनि, भाषा और आँकड़े"
+  "hintSettings": "थीम, ध्वनि, भाषा और आँकड़े",
+  "volume": "आवाज़"
 }
