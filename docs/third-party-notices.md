@@ -9,6 +9,7 @@ This application uses the following open-source libraries:
 - **expo-audio@57.0.5** — MIT
 - **expo-constants@57.0.19** — MIT
 - **expo-font@57.0.4** — MIT
+- **expo-haptics@57.0.3** — MIT
 - **expo-linking@57.0.10** — MIT
 - **expo-localization@57.0.2** — MIT
 - **expo-router@57.0.22** — MIT
