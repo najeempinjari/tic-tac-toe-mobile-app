@@ -6,19 +6,33 @@ A responsive Tic Tac Toe game for Android, built with React Native and Expo. Pla
 
 Available on the Indus AppStore.
 
+## Current Version
+
+**Version:** 1.2.0
+
+**Release:** December 2026
+
 ## Features
 
-- Two-player mode and a vs Computer mode (minimax search; the computer plays O)
-- Four color themes: Harbor, Clay, Plum, and Meadow
-- Tap, win, and draw sound effects
-- A board that adapts to any screen size and orientation
-- Screen-reader labels on every square
-- Over-the-air updates for JavaScript changes
+- **Game Modes:** Two-player and vs Computer modes (minimax search; the computer plays O).
+- **Game Statistics:** Tracks a win and draw record for each mode, saved locally on the device.
+- **Color Themes:** Four themes – Harbor, Clay, Plum, and Meadow – with an interactive preview picker.
+- **Sound & Haptics:** Tap, win, and draw sound effects with a mute switch and volume slider, plus optional haptic feedback.
+- **Animations:** Animated marks and winning line that respect the system's "remove animations" setting.
+- **Multilingual Support:** English, Hindi, and Marathi with an in-app language picker.
+- **Responsive Design:** Adapts cleanly to both portrait and landscape layouts across different screen sizes.
+- **Accessibility:** Screen-reader support with descriptive labels on every square.
+- **Persistent Preferences:** Settings and game statistics remain saved on the device after restarting the app.
+- **Over-the-Air Updates:** Supports JavaScript updates through Expo EAS Update.
 
 ## Tech stack
 
 - Expo SDK 57, React Native, and expo-router (file-based routing)
 - TypeScript for screens; JavaScript for components and game logic
+- `expo-audio` and `expo-haptics` for sound effects and tactile feedback
+- `expo-localization` for device locale detection
+- `i18next` and `react-i18next` for internationalization and translations
+- `@react-native-async-storage/async-storage` for local persistence of settings and game statistics
 - Jest and React Native Testing Library
 - GitHub Actions for CI/CD; EAS Build and EAS Update for builds and over-the-air updates
 
@@ -48,15 +62,44 @@ Scan the QR code with Expo Go, or press `a` to open an Android emulator.
 
 ## Project structure
 
-```
+```text
+assets/
+  images/       app icons and splash assets
+  sounds/       tap, win, and draw sound effects
+docs/           privacy policy (GitHub Pages) and third-party notices
 src/
+  __tests__/    screen and integration tests
   app/          screens and layout (expo-router)
-  components/   Board and Square
-  utils/        game logic, themes, sound hook, tests
-  __tests__/    screen tests
-docs/           privacy policy page (served by GitHub Pages)
+  components/   Board, Square, ThemePicker, VolumeSlider, and UI controls
+  i18n/
+    locales/    translation files (English, Hindi, Marathi)
+  settings/     settings state, AsyncStorage persistence, and context
+  stats/        per-mode win and draw record, persistence, and context
+  utils/        game logic, themes, sound/haptic/motion hooks, and tests
 .github/        CI/CD workflows
 ```
+
+## Settings and Preferences
+
+The app provides an in-app Settings screen where users can:
+
+- Select their preferred color theme.
+- Choose the application language (English, Hindi, or Marathi).
+- Mute or unmute sound effects.
+- Adjust sound volume using predefined volume steps.
+
+User preferences are saved locally on the device using AsyncStorage.
+
+## Game Statistics
+
+The app maintains local game statistics, including:
+
+- Total wins.
+- Total draws.
+
+Statistics are stored locally on the device and persist between app sessions.
+
+No account or server synchronization is required.
 
 ## Branches and delivery
 
@@ -70,7 +113,9 @@ Work happens on short-lived `feature/*`, `fix/*`, `chore/*`, and `docs/*` branch
 
 ## Privacy
 
-The app collects no personal data. Read the [privacy policy](https://najeempinjari.github.io/tic-tac-toe-mobile-app/privacy-policy.html).
+The app collects no personal data. User preferences and game statistics are stored locally on the device using AsyncStorage. This information is not transmitted to an external server.
+
+Read the [privacy policy](https://najeempinjari.github.io/tic-tac-toe-mobile-app/privacy-policy.html).
 
 ## Third-Party Licenses
 

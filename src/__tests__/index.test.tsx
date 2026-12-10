@@ -61,11 +61,24 @@ describe("Tic Tac Toe screen", () => {
     expect(screen.getAllByLabelText("Empty square")).toHaveLength(9);
   });
 
-  test("mode toggle switches to vs Computer", async () => {
+  test("the mode control shows both options and switches to vs Computer", async () => {
     await render(<App />);
-    expect(screen.getByText(/Mode: 2 Player/)).toBeTruthy();
-    await fireEvent.press(screen.getByText(/Mode:/));
-    expect(screen.getByText(/Mode: vs Computer/)).toBeTruthy();
+    expect(screen.getByText("2 Player")).toBeTruthy();
+    expect(screen.getByText("vs Computer")).toBeTruthy();
+    expect(
+      screen.getByRole("radio", { name: "2 Player", selected: true }),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole("radio", { name: "vs Computer" }));
+    expect(
+      screen.getByRole("radio", { name: "vs Computer", selected: true }),
+    ).toBeTruthy();
+  });
+
+  test("choosing the mode that is already selected does not reset the game", async () => {
+    await render(<App />);
+    await fireEvent.press(getSquares()[4]);
+    await fireEvent.press(screen.getByRole("radio", { name: "2 Player" }));
+    expect(screen.getAllByLabelText("Empty square")).toHaveLength(8);
   });
 
   test("win sound plays once, even if the screen re-renders afterwards", async () => {
@@ -87,7 +100,7 @@ describe("Tic Tac Toe screen", () => {
       doNotFake: ["nextTick", "queueMicrotask", "setImmediate"],
     });
     await render(<App />);
-    await fireEvent.press(screen.getByText(/Mode:/)); // switch to vs Computer
+    await fireEvent.press(screen.getByRole("radio", { name: "vs Computer" })); // switch to vs Computer
     await fireEvent.press(getSquares()[0]); // X plays square 0
     await fireEvent.press(getSquares()[8]); // human taps again during the computer's turn
     expect(screen.getAllByLabelText("Empty square")).toHaveLength(8); // second tap must be ignored
@@ -95,7 +108,7 @@ describe("Tic Tac Toe screen", () => {
 
   test("in vs Computer mode, the computer still replies after a rejected tap", async () => {
     await render(<App />);
-    await fireEvent.press(screen.getByText(/Mode:/));
+    await fireEvent.press(screen.getByRole("radio", { name: "vs Computer" }));
     await fireEvent.press(getSquares()[0]); // X plays
     await fireEvent.press(getSquares()[8]); // ignored: computer's turn
     await waitFor(
