@@ -10,25 +10,26 @@ Available on the Indus AppStore.
 
 **Version:** 1.2.0
 
-**Release:** November 2026
+**Release:** December 2026
 
 ## Features
 
-- **Game Modes:** Two-player mode and a vs Computer mode (minimax search; the computer plays O).
-- **Color Themes:** Four themes – Harbor, Clay, Plum, and Meadow.
-- **Sound Effects:** Tap, win, and draw sound effects with mute/unmute and volume controls.
-- **Saved Settings:** Automatically saves user preferences, including the selected theme.
-- **Game Statistics:** Tracks wins and draws locally on the device.
+- **Game Modes:** Two-player and vs Computer modes (minimax search; the computer plays O).
+- **Game Statistics:** Tracks a win and draw record for each mode, saved locally on the device.
+- **Color Themes:** Four themes – Harbor, Clay, Plum, and Meadow – with an interactive preview picker.
+- **Sound & Haptics:** Tap, win, and draw sound effects with a mute switch and volume slider, plus optional haptic feedback.
+- **Animations:** Animated marks and winning line that respect the system's "remove animations" setting.
 - **Multilingual Support:** English, Hindi, and Marathi with an in-app language picker.
-- **Responsive Design:** A board that adapts to different screen sizes and orientations.
-- **Accessibility:** Screen-reader labels on every square.
-- **Persistent Preferences:** Settings and game statistics remain available after restarting the app.
+- **Responsive Design:** Adapts cleanly to both portrait and landscape layouts across different screen sizes.
+- **Accessibility:** Screen-reader support with descriptive labels on every square.
+- **Persistent Preferences:** Settings and game statistics remain saved on the device after restarting the app.
 - **Over-the-Air Updates:** Supports JavaScript updates through Expo EAS Update.
 
 ## Tech stack
 
 - Expo SDK 57, React Native, and expo-router (file-based routing)
 - TypeScript for screens; JavaScript for components and game logic
+- `expo-audio` and `expo-haptics` for sound effects and tactile feedback
 - `expo-localization` for device locale detection
 - `i18next` and `react-i18next` for internationalization and translations
 - `@react-native-async-storage/async-storage` for local persistence of settings and game statistics
@@ -61,17 +62,20 @@ Scan the QR code with Expo Go, or press `a` to open an Android emulator.
 
 ## Project structure
 
-```
+```text
+assets/
+  images/       app icons and splash assets
+  sounds/       tap, win, and draw sound effects
+docs/           privacy policy (GitHub Pages) and third-party notices
 src/
+  __tests__/    screen and integration tests
   app/          screens and layout (expo-router)
-  components/   Board, Square, and reusable UI components
+  components/   Board, Square, ThemePicker, VolumeSlider, and UI controls
   i18n/
     locales/    translation files (English, Hindi, Marathi)
-  settings      Saved theme and a Settings screen
-  stats/        Win and draw record, saved on the device
-  utils/        game logic, themes, sound hook, tests
-  __tests__/    screen and utility tests
-docs/           privacy policy page (served by GitHub Pages)
+  settings/     settings state, AsyncStorage persistence, and context
+  stats/        per-mode win and draw record, persistence, and context
+  utils/        game logic, themes, sound/haptic/motion hooks, and tests
 .github/        CI/CD workflows
 ```
 

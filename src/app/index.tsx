@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   },
   modeRowCompact: { marginTop: 8 },
   stats: { marginTop: 14, fontSize: 15, textAlign: "center" },
-  credit: { marginTop: 18, fontSize: 15, opacity: 0.9 },
+  credit: { marginTop: 18, fontSize: 15 },
   legalRow: {
     flexDirection: "row",
     alignItems: "center",
